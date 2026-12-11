@@ -340,3 +340,115 @@ h2 {
     justify-self: start;
   }
 }
+
+.term h3 {
+  margin: 22px 0 6px;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.term h3:first-child {
+  margin-top: 0;
+}
+
+.lede + .lede {
+  margin-top: 12px;
+}
+
+.spec {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 68ch;
+}
+
+.spec li {
+  position: relative;
+  padding-left: 1.4em;
+}
+
+.spec li + li {
+  margin-top: 10px;
+}
+
+.spec li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  color: var(--prompt);
+  font-family: var(--mono);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+thead th {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper) 55%, var(--window));
+}
+
+tbody th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) 1fr;
+  gap: 10px 24px;
+  margin: 0;
+}
+
+.examples dt {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.examples dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.faq p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.foot p + p {
+  margin-top: 6px;
+}
+
+@media (max-width: 767px) {
+  .examples {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .examples dd + dt {
+    margin-top: 12px;
+  }
+}

@@ -8,6 +8,14 @@
       name="description"
       content="NxtUpdate detects Homebrew, npm, pip, Cargo, and macOS system updates, then updates them in one command."
     >
+    <link rel="canonical" href="https://nxtupdate.nxtaigen.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://nxtupdate.nxtaigen.com/">
+    <meta property="og:title" content="NxtUpdate - universal package updater for macOS">
+    <meta
+      property="og:description"
+      content="NxtUpdate detects Homebrew, npm, pip, Cargo, and macOS system updates, then updates them in one command."
+    >
     <meta name="theme-color" content="#22272e">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,6 +24,62 @@
       rel="stylesheet"
     >
     <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "NxtUpdate",
+            "url": "https://nxtupdate.nxtaigen.com/",
+            "description": "Command-line tool that detects Homebrew, npm, pnpm, Yarn, Bun, pip, Cargo, and macOS system updates, then updates them in one run.",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS",
+            "license": "https://github.com/scorpion7slayer/NxtUpdate/blob/main/LICENSE",
+            "downloadUrl": "https://www.npmjs.com/package/nxtupdate",
+            "codeRepository": "https://github.com/scorpion7slayer/NxtUpdate",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "isPartOf": { "@type": "WebSite", "name": "NxtAIGen", "url": "https://nxtaigen.com/" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does NxtUpdate work on Linux or Windows?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. NxtUpdate is built for macOS only. It relies on Homebrew and the built-in softwareupdate command." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does NxtUpdate need Bun?",
+                "acceptedAnswer": { "@type": "Answer", "text": "NxtUpdate is written in TypeScript and runs on Bun 1.0 or later. You can still install it globally with npm; Bun is used to run it." }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I see what will change before updating?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Run nxtupdate list to see outdated packages, or nxtupdate update --dry-run to preview an update without applying it." }
+              },
+              {
+                "@type": "Question",
+                "name": "Will NxtUpdate ask for my password?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Only for macOS system updates, which use softwareupdate with sudo. Add --no-sudo to leave them out." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does NxtUpdate touch my Python virtual environments?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Virtual environments and externally managed Python installations are skipped and shown as skipped. NxtUpdate never uses --break-system-packages." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why are my Cargo binaries not listed?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Cargo cannot list outdated installed binaries on its own. Install cargo-install-update once with cargo install cargo-install-update." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script src="https://rybbit.nxtaigen.com/api/script.js?siteId=8662d73ab409" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -47,6 +111,13 @@
             <p class="lede">
               One command finds Homebrew, npm, pip, Cargo, and macOS, then
               updates them.
+            </p>
+            <p class="lede">
+              NxtUpdate is a free, open-source command-line tool for macOS. It
+              detects the package managers already installed on your Mac,
+              lists what is outdated, and updates everything in one run, from
+              an interactive terminal interface or with plain commands you can
+              script.
             </p>
           </section>
 
@@ -97,8 +168,154 @@
               <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npmjs.com/package/nxtupdate</a>
               <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">github.com/scorpion7slayer/NxtUpdate</a>
               <a href="/docs">Commands, flags, and managers</a>
+              <a href="/docs/installation">Installation guide</a>
             </p>
             <p class="sr-only" id="copy-status" aria-live="polite"></p>
+          </section>
+
+          <section class="block" id="features" aria-labelledby="features-title">
+            <h2 id="features-title">Features</h2>
+            <ul class="spec">
+              <li>
+                <strong>Auto-detection.</strong> NxtUpdate looks for every
+                supported package manager on your Mac. Missing ones are
+                ignored, so there is nothing to configure.
+              </li>
+              <li>
+                <strong>Interactive terminal interface.</strong> Run
+                <code>nxtupdate</code> to scan, browse outdated packages, pick
+                exactly what to update or uninstall, and follow live progress
+                for each manager.
+              </li>
+              <li>
+                <strong>Scriptable commands.</strong> <code>scan</code>,
+                <code>list</code>, and <code>update</code> work without the
+                interface, which makes them easy to use in aliases, cron jobs,
+                or setup scripts.
+              </li>
+              <li>
+                <strong>Selective updates.</strong> Limit a run to one source
+                with <code>--only</code>, such as Homebrew or npm, and leave the
+                rest untouched.
+              </li>
+              <li>
+                <strong>Dry runs.</strong> <code>--dry-run</code> shows what
+                would change before anything is installed.
+              </li>
+              <li>
+                <strong>Safe defaults.</strong> Python virtual environments and
+                externally managed installations are skipped instead of being
+                forced, and macOS updates can be excluded with
+                <code>--no-sudo</code>.
+              </li>
+            </ul>
+          </section>
+
+          <section class="block" id="managers" aria-labelledby="managers-title">
+            <h2 id="managers-title">Supported package managers</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Source</th>
+                    <th scope="col">Command</th>
+                    <th scope="col">What NxtUpdate does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Homebrew</th>
+                    <td><code>brew</code></td>
+                    <td>Updates formulae and casks.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Node.js</th>
+                    <td><code>npm</code>, <code>pnpm</code>, <code>yarn</code>, <code>bun</code></td>
+                    <td>Updates global packages with the active package manager.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Python</th>
+                    <td><code>pip3</code>, <code>pip</code></td>
+                    <td>Updates user packages and skips virtual or externally managed environments.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rust</th>
+                    <td><code>cargo</code></td>
+                    <td>Updates installed binaries through <code>cargo-install-update</code>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">macOS</th>
+                    <td><code>softwareupdate</code></td>
+                    <td>Installs system updates with sudo, unless <code>--no-sudo</code> is set.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="block" id="examples" aria-labelledby="examples-title">
+            <h2 id="examples-title">Examples</h2>
+            <dl class="examples">
+              <dt><code>nxtupdate</code></dt>
+              <dd>Open the interactive interface: scan, choose packages, update.</dd>
+              <dt><code>nxtupdate scan</code></dt>
+              <dd>Show which package managers are installed on this Mac.</dd>
+              <dt><code>nxtupdate list</code></dt>
+              <dd>List outdated packages across every detected manager.</dd>
+              <dt><code>nxtupdate list --only homebrew</code></dt>
+              <dd>List outdated Homebrew formulae and casks only.</dd>
+              <dt><code>nxtupdate update --dry-run</code></dt>
+              <dd>Preview a full update without installing anything.</dd>
+              <dt><code>nxtupdate update --only npm --yes</code></dt>
+              <dd>Update global npm packages without confirmation prompts.</dd>
+              <dt><code>nxtupdate update --no-sudo --verbose</code></dt>
+              <dd>Update everything except macOS system updates, with detailed output.</dd>
+            </dl>
+            <p class="links">
+              <a href="/docs/usage">All commands and options</a>
+              <a href="/docs/package-managers">How each package manager is handled</a>
+            </p>
+          </section>
+
+          <section class="block" id="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">FAQ</h2>
+            <div class="faq">
+              <h3>Does NxtUpdate work on Linux or Windows?</h3>
+              <p>
+                No. NxtUpdate is built for macOS only. It relies on Homebrew and
+                the built-in <code>softwareupdate</code> command.
+              </p>
+              <h3>Why does NxtUpdate need Bun?</h3>
+              <p>
+                NxtUpdate is written in TypeScript and runs on Bun 1.0 or later.
+                You can still install it globally with npm; Bun is used to run
+                it.
+              </p>
+              <h3>Can I see what will change before updating?</h3>
+              <p>
+                Yes. Run <code>nxtupdate list</code> to see outdated packages,
+                or <code>nxtupdate update --dry-run</code> to preview an update
+                without applying it.
+              </p>
+              <h3>Will NxtUpdate ask for my password?</h3>
+              <p>
+                Only for macOS system updates, which use
+                <code>softwareupdate</code> with sudo. Add
+                <code>--no-sudo</code> to leave them out.
+              </p>
+              <h3>Does NxtUpdate touch my Python virtual environments?</h3>
+              <p>
+                No. Virtual environments and externally managed Python
+                installations are skipped and shown as skipped. NxtUpdate never
+                uses <code>--break-system-packages</code>.
+              </p>
+              <h3>Why are my Cargo binaries not listed?</h3>
+              <p>
+                Cargo cannot list outdated installed binaries on its own.
+                Install <code>cargo-install-update</code> once with
+                <code>cargo install cargo-install-update</code>.
+              </p>
+            </div>
           </section>
 
           <footer class="foot">
@@ -107,6 +324,10 @@
               <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">github</a>
               ·
               <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npm</a>
+            </p>
+            <p>
+              Part of <a href="https://nxtaigen.com/">NxtAIGen</a>, open-source
+              developer tools.
             </p>
           </footer>
         </main>
