@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { handleRequest } from "./index";
+import { RYBBIT_SCRIPT_TAG } from "./rybbit-snippet";
 
 const publicDir = join(import.meta.dir, "..", "public");
 
@@ -199,6 +200,7 @@ describe("public SEO files", () => {
     );
     expect(html).toContain('href="https://nxtaigen.com/"');
     expect(html).toContain('href="https://theo.nxtaigen.com/"');
+    expect(html).toContain(RYBBIT_SCRIPT_TAG);
     expect(visibleWords(html).length).toBeGreaterThanOrEqual(400);
   });
 });
@@ -212,5 +214,5 @@ test("injects the Rybbit script into docs HTML", async () => {
         headers: { "Content-Type": "text/html" },
       }),
   );
-  expect(await response.text()).toContain("rybbit.nxtaigen.com/api/script.js");
+  expect(await response.text()).toContain(RYBBIT_SCRIPT_TAG);
 });

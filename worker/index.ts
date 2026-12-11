@@ -1,8 +1,6 @@
-const DOCS_ORIGIN = "https://scorpion7slayer-nxtupdate-website.docs7.io";
+import { RYBBIT_SCRIPT_TAG } from "./rybbit-snippet";
 
-// Même balise que public/index.html : Docs7 ne permet pas d'ajouter de script.
-const RYBBIT_SCRIPT =
-  '<script src="https://rybbit.nxtaigen.com/api/script.js?siteId=8662d73ab409" defer></script>';
+const DOCS_ORIGIN = "https://scorpion7slayer-nxtupdate-website.docs7.io";
 
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -67,7 +65,7 @@ export async function handleRequest(
   return new HTMLRewriter()
     .on("head", {
       element(head) {
-        head.append(RYBBIT_SCRIPT, { html: true });
+        head.append(RYBBIT_SCRIPT_TAG, { html: true });
       },
     })
     .transform(response);
