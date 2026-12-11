@@ -13,7 +13,7 @@
     "groups": [
       {
         "group": "Get started",
-        "pages": ["index", "installation"]
+        "pages": ["index", "installation", "feature-requests"]
       },
       {
         "group": "Use NxtUpdate",
@@ -38,5 +38,8 @@
       "github": "https://github.com/scorpion7slayer/NxtUpdate",
       "website": "https://github.com/scorpion7slayer/NxtUpdate-website"
     }
+  },
+  "feedback": {
+    "thumbsRating": true
   }
 }
