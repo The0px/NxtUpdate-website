@@ -41,8 +41,5 @@
   },
   "feedback": {
     "thumbsRating": true
-  },
-  "settings": {
-    "customScripts": ["/rybbit.js"]
   }
 }
