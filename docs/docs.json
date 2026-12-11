@@ -1,5 +1,5 @@
 {
-  "$schema": "https://mintlify.com/docs.json",
+  "$schema": "https://context7.com/schema/docs7.json",
   "theme": "mint",
   "name": "NxtUpdate",
   "description": "Install and use NxtUpdate, the universal package updater for macOS.",
@@ -41,5 +41,8 @@
   },
   "feedback": {
     "thumbsRating": true
+  },
+  "settings": {
+    "customScripts": ["/rybbit.js"]
   }
 }

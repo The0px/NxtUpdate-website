@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { handleRequest } from "./index";
 import { RYBBIT_SCRIPT_TAG } from "./rybbit-snippet";
@@ -215,4 +216,19 @@ test("injects the Rybbit script into docs HTML", async () => {
       }),
   );
   expect(await response.text()).toContain(RYBBIT_SCRIPT_TAG);
+});
+
+test("Docs7 loads Rybbit through settings.customScripts", () => {
+  const docsJson = JSON.parse(
+    readFileSync(join(import.meta.dir, "..", "docs", "docs.json"), "utf8"),
+  ) as { settings?: { customScripts?: string[] } };
+
+  expect(docsJson.settings?.customScripts).toContain("/rybbit.js");
+
+  const loader = readFileSync(
+    join(import.meta.dir, "..", "docs", "rybbit.js"),
+    "utf8",
+  );
+  expect(loader).toContain('data-site-id", "8662d73ab409"');
+  expect(loader).toContain("https://rybbit.nxtaigen.com/api/script.js");
 });
