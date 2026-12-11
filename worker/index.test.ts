@@ -202,3 +202,15 @@ describe("public SEO files", () => {
     expect(visibleWords(html).length).toBeGreaterThanOrEqual(400);
   });
 });
+
+test("injects the Rybbit script into docs HTML", async () => {
+  const response = await handleRequest(
+    new Request("https://nxtupdate.nxtaigen.com/docs"),
+    async () => new Response("assets"),
+    async () =>
+      new Response("<html><head></head><body></body></html>", {
+        headers: { "Content-Type": "text/html" },
+      }),
+  );
+  expect(await response.text()).toContain("rybbit.nxtaigen.com/api/script.js");
+});

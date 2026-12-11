@@ -1,5 +1,9 @@
 const DOCS_ORIGIN = "https://scorpion7slayer-nxtupdate-website.docs7.io";
 
+// Même balise que public/index.html : Docs7 ne permet pas d'ajouter de script.
+const RYBBIT_SCRIPT =
+  '<script src="https://rybbit.nxtaigen.com/api/script.js?siteId=8662d73ab409" defer></script>';
+
 type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 function isDocsPath(pathname: string): boolean {
@@ -50,11 +54,23 @@ export async function handleRequest(
     headers.set("Location", rewriteOriginRedirect(location, incoming));
   }
 
-  return new Response(upstreamResponse.body, {
+  const response = new Response(upstreamResponse.body, {
     headers,
     status: upstreamResponse.status,
     statusText: upstreamResponse.statusText,
   });
+
+  if (!contentType.includes("text/html")) {
+    return response;
+  }
+
+  return new HTMLRewriter()
+    .on("head", {
+      element(head) {
+        head.append(RYBBIT_SCRIPT, { html: true });
+      },
+    })
+    .transform(response);
 }
 
 export default {
