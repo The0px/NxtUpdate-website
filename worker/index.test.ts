@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { handleRequest } from "./index";
+import { RYBBIT_SCRIPT_TAG } from "./rybbit-snippet";
 
 const publicDir = join(import.meta.dir, "..", "public");
 
@@ -199,6 +201,7 @@ describe("public SEO files", () => {
     );
     expect(html).toContain('href="https://nxtaigen.com/"');
     expect(html).toContain('href="https://theo.nxtaigen.com/"');
+    expect(html).toContain(RYBBIT_SCRIPT_TAG);
     expect(visibleWords(html).length).toBeGreaterThanOrEqual(400);
   });
 });
@@ -212,5 +215,20 @@ test("injects the Rybbit script into docs HTML", async () => {
         headers: { "Content-Type": "text/html" },
       }),
   );
-  expect(await response.text()).toContain("rybbit.nxtaigen.com/api/script.js");
+  expect(await response.text()).toContain(RYBBIT_SCRIPT_TAG);
+});
+
+test("Docs7 loads Rybbit through settings.customScripts", () => {
+  const docsJson = JSON.parse(
+    readFileSync(join(import.meta.dir, "..", "docs", "docs.json"), "utf8"),
+  ) as { settings?: { customScripts?: string[] } };
+
+  expect(docsJson.settings?.customScripts).toContain("/rybbit.js");
+
+  const loader = readFileSync(
+    join(import.meta.dir, "..", "docs", "rybbit.js"),
+    "utf8",
+  );
+  expect(loader).toContain('data-site-id", "8662d73ab409"');
+  expect(loader).toContain("https://rybbit.nxtaigen.com/api/script.js");
 });
