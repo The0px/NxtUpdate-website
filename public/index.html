@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,7 +46,7 @@
             "name": "Which computers can run it?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "macOS only. The runtime is Bun 1.0 or later. npm install -g nxtupdate and bun add -g nxtupdate both need that runtime, because the published package executes with Bun. After installing Bun, open a new terminal so the updated PATH is loaded, then run nxtupdate --version."
+              "text": "Macs only. Both install commands need Bun 1.0 or later, because the published package runs on Bun. After installing Bun, open a new terminal so your PATH is up to date, then run nxtupdate --version."
             }
           },
           {
@@ -54,7 +54,7 @@
             "name": "What if a package manager is missing?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "It is ignored. nxtupdate scan prints the managers it found and a \"Not installed\" line for the rest. NxtUpdate does not install Homebrew, Node, Python, Cargo, or any other manager for you."
+              "text": "It is skipped. nxtupdate scan prints the managers it found and a \"Not installed\" line for the rest. NxtUpdate never installs Homebrew, Node, Python, Cargo or any other manager for you."
             }
           },
           {
@@ -62,7 +62,7 @@
             "name": "Will it change a Python virtualenv or system Python?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Inside a virtual environment, pip is not used. If pip reports an externally managed environment (PEP 668), Python is shown as skipped and NxtUpdate will not modify it with --break-system-packages. The skip text points to Homebrew, pipx, or a virtual environment."
+              "text": "No. Inside a virtual environment pip is not used. When pip reports an externally managed environment (PEP 668), Python is marked as skipped and is never forced with --break-system-packages."
             }
           },
           {
@@ -70,7 +70,7 @@
             "name": "How do I update one manager, or preview first?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "nxtupdate list --only homebrew and nxtupdate update --only npm limit the run. --dry-run on update or tui shows what would change and writes nothing. --no-sudo skips macOS updates that need an administrator password. --yes skips confirmation and the interactive manager picker. --verbose on update prints the package names being updated."
+              "text": "nxtupdate list --only homebrew or nxtupdate update --only npm limits the run to one manager. --dry-run on update or tui shows what would change and writes nothing."
             }
           },
           {
@@ -78,7 +78,7 @@
             "name": "Can packages be removed?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The terminal interface has an uninstall action. You review the installed packages before anything is removed. Homebrew, Node, Python, and Cargo can remove packages they installed. macOS system updates cannot be uninstalled."
+              "text": "Yes, from the uninstall action of the terminal interface. You review the installed packages before anything is removed. Homebrew, Node, Python and Cargo packages can be removed; macOS system updates cannot."
             }
           },
           {
@@ -86,338 +86,416 @@
             "name": "What does Cargo need beyond the cargo command?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Detection only needs cargo on your PATH. Listing and updating installed binaries uses cargo-install-update. Without that helper, Cargo has nothing to list. Install it once: cargo install cargo-install-update."
+              "text": "Detection only needs cargo on your PATH. Listing and updating installed binaries uses cargo-install-update. Install it once with cargo install cargo-install-update."
             }
           }
         ]
       }
     </script>
-    <meta name="theme-color" content="#22272e">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f3f5f7" data-light="#f3f5f7" data-dark="#121314">
+    <script>
+      // Avant la feuille de style : sinon le mauvais thème s'affiche un instant au chargement.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var mode = saved === "light" || saved === "dark" ? saved : "system";
+        var dark = mode === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : mode === "dark";
+        var root = document.documentElement;
+        root.setAttribute("data-theme", dark ? "dark" : "light");
+        root.setAttribute("data-theme-choice", mode);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = meta.getAttribute(dark ? "data-dark" : "data-light");
+        try { if (localStorage.getItem("motion") === "reduced") root.setAttribute("data-motion", "reduced"); } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link
-      href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500,600|ibm-plex-sans:400,500"
+      href="https://fonts.bunny.net/css?family=inter:400,500,600|jetbrains-mono:400,500&display=swap"
       rel="stylesheet"
     >
     <link rel="stylesheet" href="/styles.css">
     <script src="https://rybbit.nxtaigen.com/api/script.js?siteId=8662d73ab409" defer></script>
+    <script src="/script.js" type="module"></script>
   </head>
   <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14m-9-3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path class="fill" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/></symbol>
+    </svg>
+
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <div class="desk">
-      <div class="window">
-        <header class="chrome">
-          <div class="traffic" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <p class="chrome-title">nxtupdate - bash - 80x24</p>
-          <nav class="nav" aria-label="Site">
-            <a href="/" aria-current="page">home</a>
-            <a href="/docs">docs</a>
-            <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npm</a>
-            <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">github</a>
-          </nav>
-        </header>
 
-        <main class="term" id="main-content">
-          <section class="block" aria-labelledby="hero-cmd">
-            <p class="line" id="hero-cmd">
-              <span class="prompt">user@macos</span>
-              <span class="sep">:</span>
-              <span class="cwd">~</span>
-              <span class="dollar">$</span>
-              <span class="cmd">nxtupdate</span>
-            </p>
-            <h1>NxtUpdate</h1>
-            <p class="lede">
-              One command finds Homebrew, npm, pip, Cargo, and macOS, then
-              updates them.
-            </p>
-            <p>
-              NxtUpdate is a universal package updater for macOS. It detects
-              the package managers already installed on your Mac, shows what is
-              outdated, and lets you review and apply those updates from an
-              interactive terminal interface or from direct commands. Missing
-              managers are ignored. There is no config file: install the
-              command and run it.
-            </p>
-            <p class="links">
-              <a href="#features">What it does</a>
-              <a href="#example">Example output</a>
-              <a href="#faq">Questions</a>
-              <a href="/docs">Commands, flags, and managers</a>
-            </p>
-          </section>
-
-          <section class="block" id="install" aria-labelledby="install-title">
-            <h2 id="install-title">Install</h2>
-            <p class="note">
-              macOS only. Runtime required:
-              <a href="https://bun.sh">Bun 1.0+</a>.
-            </p>
-            <p>
-              Both install methods below still use Bun as the runtime, so Bun
-              has to be on your <code>PATH</code> either way. If you have just
-              installed Bun, open a new terminal first. Then confirm the
-              command with <code>nxtupdate --version</code> and start the
-              interface with <code>nxtupdate</code>.
-            </p>
-
-            <div class="cmd-row">
-              <p class="line">
-                <span class="prompt">user@macos</span>
-                <span class="sep">:</span>
-                <span class="cwd">~</span>
-                <span class="dollar">$</span>
-                <code id="install-npm">npm install -g nxtupdate</code>
-              </p>
-              <button
-                type="button"
-                class="copy"
-                data-copy="npm install -g nxtupdate"
-                aria-label="Copy npm install command"
-              >
-                copy
-              </button>
-            </div>
-
-            <div class="cmd-row">
-              <p class="line">
-                <span class="prompt">user@macos</span>
-                <span class="sep">:</span>
-                <span class="cwd">~</span>
-                <span class="dollar">$</span>
-                <code id="install-bun">bun add -g nxtupdate</code>
-              </p>
-              <button
-                type="button"
-                class="copy"
-                data-copy="bun add -g nxtupdate"
-                aria-label="Copy Bun install command"
-              >
-                copy
-              </button>
-            </div>
-
-            <p class="links">
-              <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npmjs.com/package/nxtupdate</a>
-              <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">github.com/scorpion7slayer/NxtUpdate</a>
-              <a href="/docs">Commands, flags, and managers</a>
-              <a href="/docs/installation">Installation guide</a>
-              <a href="/docs/usage">All commands and options</a>
-              <a href="/docs/package-managers">How each package manager is handled</a>
-              <a href="/docs/feature-requests">Request a feature</a>
-            </p>
-            <p class="sr-only" id="copy-status" aria-live="polite"></p>
-          </section>
-
-          <section class="block" id="features" aria-labelledby="features-title">
-            <h2 id="features-title">What it does</h2>
-            <p>
-              The same five sources are available from the terminal interface
-              and from the CLI. A source is included only when its command is
-              already installed.
-            </p>
-            <ul class="plain">
-              <li>
-                <p>
-                  <code>nxtupdate scan</code> detects Homebrew, Node, Python,
-                  Cargo, and macOS. Each hit is printed with its command.
-                  Anything that is not installed is listed at the end and left
-                  alone.
-                </p>
-              </li>
-              <li>
-                <p>
-                  <code>nxtupdate list</code> checks for outdated packages.
-                  When more than one manager is present it asks which ones to
-                  include, unless you pass <code>--yes</code>.                   A current
-                  manager prints "up to date". A manager that cannot be
-                  updated safely is marked skipped, with the reason.
-                </p>
-              </li>
-              <li>
-                <p>
-                  <code>nxtupdate update</code> scans first, then asks which
-                  managers to update unless you pass <code>--only</code> or
-                  <code>--yes</code>. <code>--dry-run</code> previews the work
-                  and does not modify anything. <code>--verbose</code> prints
-                  package names during the update. When nothing is outdated it
-                  reports that everything is already up to date.
-                </p>
-              </li>
-              <li>
-                <p>
-                  <code>nxtupdate</code> with no arguments, or
-                  <code>nxtupdate tui</code>, opens the full-screen interface.
-                  It scans, then the main menu lets you update packages, view
-                  the outdated list, or uninstall. You choose the packages to
-                  update or remove, and the update screen shows progress for
-                  each manager. Arrow keys move, Enter confirms, and Ctrl+C
-                  quits. <code>--dry-run</code> and <code>--no-sudo</code> work
-                  on <code>tui</code> the same way they do on
-                  <code>update</code>.
-                </p>
-              </li>
-            </ul>
-            <p>
-              Homebrew updates formulae and casks. When you select individual
-              casks, they are upgraded with <code>brew upgrade --cask</code>,
-              separate from formulae. Node
-              covers global packages for the active manager among npm, pnpm,
-              Yarn, and Bun. Python uses <code>pip3</code> or <code>pip</code>.
-              It skips a virtual environment, and it skips an externally
-              managed environment instead of passing
-              <code>--break-system-packages</code>. Cargo can be detected from
-              the <code>cargo</code> command, but listing outdated installed
-              binaries requires
-              <a href="https://github.com/nabijaczleweli/cargo-update">cargo-install-update</a>.
-              Install that helper once with
-              <code>cargo install cargo-install-update</code>. macOS system
-              updates go through <code>softwareupdate</code> and may ask for
-              your administrator password. <code>--no-sudo</code> leaves those
-              updates out of a TUI or CLI run. System updates cannot be
-              uninstalled.
-            </p>
-            <p>
-              <code>--only</code> limits <code>list</code> and
-              <code>update</code> to one manager. It matches the manager name
-              or its command, for example <code>homebrew</code>,
-              <code>npm</code>, <code>pip</code>, <code>cargo</code>, or
-              <code>softwareupdate</code>. Run
-              <code>nxtupdate &lt;command&gt; --help</code> to see the options
-              accepted by one command. The full reference is in the
-              <a href="/docs">docs</a>.
-            </p>
-          </section>
-
-          <section class="block" id="example" aria-labelledby="example-title">
-            <h2 id="example-title">Example output</h2>
-            <p>
-              <code>nxtupdate scan</code> and <code>nxtupdate list</code> print
-              plain text. The session below shows the real messages for a Mac
-              where Homebrew, npm, pip, and <code>softwareupdate</code> are
-              installed, Cargo is not, and pip reports an externally managed
-              environment. The wget line is only an example of the
-              <code>name current → latest</code> format. Your package names
-              and versions come from the machine you run it on.
-            </p>
-            <pre class="sample"><code>user@macos:~$ nxtupdate scan
-
-🔍 Scanning for installed package managers...
-
-✔ Found 4 package manager(s):
- · 🍺 Homebrew (brew)
- · 📦 Node (npm) (node)
- · 🐍 Python (pip) (pip3) — skipped: externally managed (PEP 668); use Homebrew, pipx, or a virtual environment
- · 🍎 macOS System (softwareupdate)
-
-Not installed: Rust (Cargo)</code></pre>
-            <p>
-              <code>nxtupdate list --yes</code> skips the manager picker and
-              prints one block per manager. A skipped manager keeps the reason
-              from detection. The total line appears only when at least one
-              package is outdated.
-            </p>
-            <pre class="sample"><code>user@macos:~$ nxtupdate list --yes
-
-📋 Checking for outdated packages...
-
-🍺 Homebrew (1 outdated)
- · wget 1.21.3 → 1.25.0
-
-📦 Node (npm) — up to date
-
-🐍 Python (pip) — skipped: externally managed (PEP 668); use Homebrew, pipx, or a virtual environment
-
-🍎 macOS System — up to date
-
- Total: 1 outdated package(s)</code></pre>
-            <p>
-              A dry run uses the same scan, then stops before any upgrade.
-              <code>nxtupdate update --dry-run</code> prints "Dry run mode —
-              nothing will be modified", and finishes with "Dry run complete.
-              Run without --dry-run to apply updates." If the scan finds
-              nothing to do, the update command prints "Everything is already
-              up to date!"
-            </p>
-          </section>
-
-          <section class="block" id="faq" aria-labelledby="faq-title">
-            <h2 id="faq-title">Questions</h2>
-
-            <h3>Which computers can run it?</h3>
-            <p>
-              macOS only. The runtime is Bun 1.0 or later.
-              <code>npm install -g nxtupdate</code> and
-              <code>bun add -g nxtupdate</code> both need that runtime, because
-              the published package executes with Bun. After installing Bun,
-              open a new terminal so the updated <code>PATH</code> is loaded,
-              then run <code>nxtupdate --version</code>.
-            </p>
-
-            <h3>What if a package manager is missing?</h3>
-            <p>
-              It is ignored. <code>nxtupdate scan</code> prints the managers it
-              found and a "Not installed" line for the rest. NxtUpdate does not
-              install Homebrew, Node, Python, Cargo, or any other manager for
-              you.
-            </p>
-
-            <h3>Will it change a Python virtualenv or system Python?</h3>
-            <p>
-              No. Inside a virtual environment, pip is not used. If pip reports
-              an externally managed environment (PEP 668), Python is shown as
-              skipped and NxtUpdate will not modify it with
-              <code>--break-system-packages</code>. The skip text points to
-              Homebrew, pipx, or a virtual environment.
-            </p>
-
-            <h3>How do I update one manager, or preview first?</h3>
-            <p>
-              <code>nxtupdate list --only homebrew</code> and
-              <code>nxtupdate update --only npm</code> limit the run.
-              <code>--dry-run</code> on <code>update</code> or
-              <code>tui</code> shows what would change and writes nothing.
-              <code>--no-sudo</code> skips macOS updates that need an
-              administrator password. <code>--yes</code> skips confirmation
-              and the interactive manager picker. <code>--verbose</code> on
-              <code>update</code> prints the package names being updated.
-            </p>
-
-            <h3>Can packages be removed?</h3>
-            <p>
-              The terminal interface has an uninstall action. You review the
-              installed packages before anything is removed. Homebrew, Node,
-              Python, and Cargo can remove packages they installed. macOS
-              system updates cannot be uninstalled.
-            </p>
-
-            <h3>What does Cargo need beyond the cargo command?</h3>
-            <p>
-              Detection only needs <code>cargo</code> on your
-              <code>PATH</code>. Listing and updating installed binaries uses
-              <code>cargo-install-update</code>. Without that helper, Cargo
-              has nothing to list. Install it once:
-              <code>cargo install cargo-install-update</code>.
-            </p>
-          </section>
-
-          <footer class="foot">
-            <p>
-              MIT, scorpion7slayer.
-              <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">github</a>
-              ·
-              <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npm</a>
-              ·
-              <a href="https://nxtaigen.com/">nxtaigen.com</a>
-              ·
-              <a href="https://theo.nxtaigen.com/">theo.nxtaigen.com</a>
-            </p>
-          </footer>
-        </main>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/" aria-label="NxtUpdate home">
+          <img src="/favicon.svg" alt="" width="32" height="32">
+          <span>NxtUpdate</span>
+        </a>
+        <nav class="nav" aria-label="Site">
+          <a href="/docs">Docs</a>
+          <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npm</a>
+          <a class="nav-icon" href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+            <span>GitHub</span>
+          </a>
+        </nav>
+        <fieldset class="seg seg-icons" data-segmented data-theme-switch>
+          <legend class="sr-only">Theme</legend>
+          <span class="seg-pill" aria-hidden="true"></span>
+          <label title="Match system">
+            <input type="radio" name="theme" value="system" checked>
+            <svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>
+            <span class="sr-only">System theme</span>
+          </label>
+          <label title="Light">
+            <input type="radio" name="theme" value="light">
+            <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+            <span class="sr-only">Light theme</span>
+          </label>
+          <label title="Dark">
+            <input type="radio" name="theme" value="dark">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+            <span class="sr-only">Dark theme</span>
+          </label>
+        </fieldset>
       </div>
-    </div>
-    <script src="/script.js"></script>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">Update every package manager on your Mac in one command</h1>
+            <p class="lead">
+              NxtUpdate finds Homebrew, Node, Python, Cargo and macOS updates,
+              shows what is outdated, and applies them from one terminal
+              interface. No config file.
+            </p>
+
+            <div class="install" data-install>
+              <fieldset class="seg seg-text" data-segmented>
+                <legend class="sr-only">Install with</legend>
+                <span class="seg-pill" aria-hidden="true"></span>
+                <label><input type="radio" name="install-hero" value="npm install -g nxtupdate" checked><span>npm</span></label>
+                <label><input type="radio" name="install-hero" value="bun add -g nxtupdate"><span>bun</span></label>
+              </fieldset>
+              <div class="install-field">
+                <code><span class="install-dollar" aria-hidden="true">$</span> <span data-install-command>npm install -g nxtupdate</span></code>
+                <button type="button" class="btn btn-ink copy" data-copy>
+                  <span class="copy-icons" aria-hidden="true">
+                    <svg class="icon icon-copy"><use href="#i-copy"/></svg>
+                    <svg class="icon icon-check"><use href="#i-check"/></svg>
+                  </span>
+                  <span data-copy-label>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="hero-note">
+              Both commands run on <a href="https://bun.sh">Bun 1.0+</a>.
+              Install it first, open a new terminal, then run
+              <code>nxtupdate</code>.
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-outline" href="/docs/installation">
+                <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+                Read the install guide
+              </a>
+              <p class="facts">macOS only · Free, MIT licence</p>
+            </div>
+          </div>
+
+          <div class="term-card" data-term>
+            <div class="term-head">
+              <div class="tabs" role="tablist" aria-label="Example commands">
+                <button type="button" role="tab" id="tab-scan" aria-controls="panel-scan" aria-selected="true">scan</button>
+                <button type="button" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1">list --yes</button>
+                <button type="button" role="tab" id="tab-dry" aria-controls="panel-dry" aria-selected="false" tabindex="-1">update --dry-run</button>
+                <span class="tabs-bar" aria-hidden="true"></span>
+              </div>
+              <button type="button" class="icon-btn" data-term-replay aria-label="Replay this example">
+                <svg class="icon" aria-hidden="true"><use href="#i-replay"/></svg>
+              </button>
+            </div>
+            <div class="term-body">
+              <pre class="term-panel" role="tabpanel" id="panel-scan" aria-labelledby="tab-scan" tabindex="0"><code><span class="ln"><span class="t-prompt">user@macos:~$</span> nxtupdate scan</span>
+<span class="ln"> </span>
+<span class="ln">🔍 Scanning for installed package managers...</span>
+<span class="ln"> </span>
+<span class="ln"><span class="t-ok">✔ Found 4 package manager(s):</span></span>
+<span class="ln"> · 🍺 Homebrew <span class="t-dim">(brew)</span></span>
+<span class="ln"> · 📦 Node (npm) <span class="t-dim">(node)</span></span>
+<span class="ln"> · 🐍 Python (pip) <span class="t-dim">(pip3)</span> <span class="t-warn">— skipped: externally managed (PEP 668); use Homebrew, pipx, or a virtual environment</span></span>
+<span class="ln"> · 🍎 macOS System <span class="t-dim">(softwareupdate)</span></span>
+<span class="ln"> </span>
+<span class="ln"><span class="t-dim">Not installed: Rust (Cargo)</span></span></code></pre>
+              <pre class="term-panel" role="tabpanel" id="panel-list" aria-labelledby="tab-list" tabindex="0" hidden><code><span class="ln"><span class="t-prompt">user@macos:~$</span> nxtupdate list --yes</span>
+<span class="ln"> </span>
+<span class="ln">📋 Checking for outdated packages...</span>
+<span class="ln"> </span>
+<span class="ln">🍺 Homebrew <span class="t-accent">(1 outdated)</span></span>
+<span class="ln"> · wget <span class="t-dim">1.21.3</span> → <span class="t-ok">1.25.0</span></span>
+<span class="ln"> </span>
+<span class="ln">📦 Node (npm) <span class="t-dim">— up to date</span></span>
+<span class="ln"> </span>
+<span class="ln">🐍 Python (pip) <span class="t-warn">— skipped: externally managed (PEP 668); use Homebrew, pipx, or a virtual environment</span></span>
+<span class="ln"> </span>
+<span class="ln">🍎 macOS System <span class="t-dim">— up to date</span></span>
+<span class="ln"> </span>
+<span class="ln"> Total: 1 outdated package(s)</span></code></pre>
+              <pre class="term-panel" role="tabpanel" id="panel-dry" aria-labelledby="tab-dry" tabindex="0" hidden><code><span class="ln"><span class="t-prompt">user@macos:~$</span> nxtupdate update --dry-run</span>
+<span class="ln"> </span>
+<span class="ln"><span class="t-accent">Dry run mode — nothing will be modified</span></span>
+<span class="ln"> </span>
+<span class="ln">🔍 Scanning for installed package managers...</span>
+<span class="ln"><span class="t-ok">✔ Found 4 package manager(s)</span></span>
+<span class="ln"> </span>
+<span class="ln">🍺 Homebrew <span class="t-accent">(1 outdated)</span></span>
+<span class="ln"> · wget <span class="t-dim">1.21.3</span> → <span class="t-ok">1.25.0</span></span>
+<span class="ln"> </span>
+<span class="ln"><span class="t-ok">Dry run complete.</span> Run without --dry-run to apply updates.</span></code></pre>
+            </div>
+            <p class="term-foot">Example session. Your packages and versions come from your own Mac.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="managers" aria-labelledby="managers-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="managers-title">Five sources, one run</h2>
+            <p>
+              A source joins only when its command is already on your Mac.
+              Missing managers are skipped, and NxtUpdate never installs one
+              for you.
+            </p>
+          </div>
+
+          <ul class="card rows">
+            <li class="row">
+              <span class="logo"><img src="/icons/homebrew.svg" alt="" width="17" height="26"></span>
+              <div class="row-main">
+                <h3>Homebrew <code class="chip">brew</code></h3>
+                <p>Formulae and casks. Casks you pick are upgraded with <code>brew upgrade --cask</code>, apart from formulae.</p>
+              </div>
+            </li>
+            <li class="row">
+              <span class="logo"><img src="/icons/nodejs.svg" alt="" width="23" height="26"></span>
+              <div class="row-main">
+                <h3>Node <code class="chip">npm</code> <code class="chip">pnpm</code> <code class="chip">yarn</code> <code class="chip">bun</code></h3>
+                <p>Global packages of the active manager.</p>
+              </div>
+            </li>
+            <li class="row">
+              <span class="logo"><img src="/icons/python.svg" alt="" width="26" height="26"></span>
+              <div class="row-main">
+                <h3>Python <code class="chip">pip3</code> <code class="chip">pip</code></h3>
+                <p>Skipped inside a virtualenv or an externally managed environment (PEP 668). Never forced with <code>--break-system-packages</code>.</p>
+              </div>
+            </li>
+            <li class="row">
+              <span class="logo"><img class="ink" src="/icons/rust.svg" alt="" width="26" height="26"></span>
+              <div class="row-main">
+                <h3>Cargo <code class="chip">cargo</code></h3>
+                <p>Listing installed binaries needs a helper. Install it once with <code>cargo install cargo-install-update</code>.</p>
+              </div>
+            </li>
+            <li class="row">
+              <span class="logo"><img class="ink" src="/icons/apple.svg" alt="" width="21" height="26"></span>
+              <div class="row-main">
+                <h3>macOS <code class="chip">softwareupdate</code></h3>
+                <p>System updates may ask for your administrator password. <code>--no-sudo</code> leaves them out of a run.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="preview" aria-labelledby="preview-title">
+        <div class="wrap split">
+          <div>
+            <div class="section-head">
+              <h2 id="preview-title">See the change before you make it</h2>
+              <p>
+                <code>--dry-run</code> runs the same scan and stops before any
+                upgrade. Nothing on your Mac is modified.
+              </p>
+            </div>
+            <dl class="flags">
+              <div><dt><code>--dry-run</code></dt><dd>Preview on <code>update</code> or <code>tui</code>. Writes nothing.</dd></div>
+              <div><dt><code>--only &lt;manager&gt;</code></dt><dd>One manager only: <code>homebrew</code>, <code>npm</code>, <code>pip</code>, <code>cargo</code> or <code>softwareupdate</code>.</dd></div>
+              <div><dt><code>--no-sudo</code></dt><dd>Leaves out macOS updates that need your password.</dd></div>
+              <div><dt><code>--yes</code></dt><dd>Skips the confirmation and the manager picker.</dd></div>
+              <div><dt><code>--verbose</code></dt><dd>Prints package names during an update.</dd></div>
+            </dl>
+          </div>
+
+          <div class="card odo-card" data-odometer data-from="1.21.3" data-to="1.25.0">
+            <div class="odo-head">
+              <span class="logo"><img src="/icons/homebrew.svg" alt="" width="17" height="26"></span>
+              <div>
+                <p class="odo-name">wget</p>
+                <p class="odo-meta">Homebrew · latest 1.25.0</p>
+              </div>
+              <span class="tag">Example</span>
+            </div>
+
+            <p class="odo-version" data-odo-display>
+              <span class="sr-only" data-odo-text>Installed version 1.21.3</span>
+              <span class="odo-digits" aria-hidden="true">1.21.3</span>
+            </p>
+
+            <div class="odo-controls">
+              <label class="switch">
+                <input type="checkbox" role="switch" data-odo-dry checked>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Dry run</span>
+              </label>
+              <button type="button" class="btn btn-ink" data-odo-run>Run update</button>
+            </div>
+            <p class="odo-status" data-odo-status aria-live="polite">Installed 1.21.3. One update available.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="commands" aria-labelledby="commands-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="commands-title">Four commands, or none at all</h2>
+            <p>
+              Run <code>nxtupdate</code> on its own for the full-screen
+              interface. Arrow keys move, Enter confirms, Ctrl+C quits.
+            </p>
+          </div>
+          <ul class="card rows cmd-rows">
+            <li class="row">
+              <code class="cmd">nxtupdate</code>
+              <p>Opens the interface: update packages, view the outdated list, or uninstall. Same as <code>nxtupdate tui</code>.</p>
+            </li>
+            <li class="row">
+              <code class="cmd">nxtupdate scan</code>
+              <p>Prints each manager it found with its command, then the ones not installed.</p>
+            </li>
+            <li class="row">
+              <code class="cmd">nxtupdate list</code>
+              <p>Checks every manager for outdated packages. Says “up to date” or why a manager was skipped.</p>
+            </li>
+            <li class="row">
+              <code class="cmd">nxtupdate update</code>
+              <p>Scans, asks which managers to update, then shows progress for each one.</p>
+            </li>
+          </ul>
+          <p class="more">
+            <a class="link-arrow" href="/docs/usage">All commands and options <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <div class="wrap split split-faq">
+          <div class="section-head">
+            <h2 id="faq-title">Questions</h2>
+            <p>Something else? <a href="/docs/feature-requests">Ask or request a feature</a>.</p>
+          </div>
+          <div class="card faq">
+            <details>
+              <summary>Which computers can run it?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p>Macs only. Both install commands need Bun 1.0 or later, because the published package runs on Bun. After installing Bun, open a new terminal so your <code>PATH</code> is up to date, then run <code>nxtupdate --version</code>.</p>
+            </details>
+            <details>
+              <summary>What if a package manager is missing?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p>It is skipped. <code>nxtupdate scan</code> prints the managers it found and a “Not installed” line for the rest. NxtUpdate never installs Homebrew, Node, Python, Cargo or any other manager for you.</p>
+            </details>
+            <details>
+              <summary>Will it change a Python virtualenv or system Python?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p>No. Inside a virtual environment pip is not used. When pip reports an externally managed environment (PEP 668), Python is marked as skipped and is never forced with <code>--break-system-packages</code>.</p>
+            </details>
+            <details>
+              <summary>How do I update one manager, or preview first?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p><code>nxtupdate list --only homebrew</code> or <code>nxtupdate update --only npm</code> limits the run to one manager. <code>--dry-run</code> on <code>update</code> or <code>tui</code> shows what would change and writes nothing.</p>
+            </details>
+            <details>
+              <summary>Can packages be removed?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p>Yes, from the uninstall action of the terminal interface. You review the installed packages before anything is removed. Homebrew, Node, Python and Cargo packages can be removed; macOS system updates cannot.</p>
+            </details>
+            <details>
+              <summary>What does Cargo need beyond the cargo command?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+              <p>Detection only needs <code>cargo</code> on your <code>PATH</code>. Listing and updating installed binaries uses <code>cargo-install-update</code>. Install it once with <code>cargo install cargo-install-update</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-close" aria-labelledby="close-title">
+        <div class="wrap">
+          <div class="card close">
+            <img class="close-mark" src="/favicon.svg" alt="" width="64" height="64">
+            <h2 id="close-title">Install NxtUpdate</h2>
+            <p>One line, then run <code>nxtupdate</code>.</p>
+            <div class="install" data-install>
+              <fieldset class="seg seg-text" data-segmented>
+                <legend class="sr-only">Install with</legend>
+                <span class="seg-pill" aria-hidden="true"></span>
+                <label><input type="radio" name="install-close" value="npm install -g nxtupdate" checked><span>npm</span></label>
+                <label><input type="radio" name="install-close" value="bun add -g nxtupdate"><span>bun</span></label>
+              </fieldset>
+              <div class="install-field">
+                <code><span class="install-dollar" aria-hidden="true">$</span> <span data-install-command>npm install -g nxtupdate</span></code>
+                <button type="button" class="btn btn-ink copy" data-copy>
+                  <span class="copy-icons" aria-hidden="true">
+                    <svg class="icon icon-copy"><use href="#i-copy"/></svg>
+                    <svg class="icon icon-check"><use href="#i-check"/></svg>
+                  </span>
+                  <span data-copy-label>Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/favicon.svg" alt="" width="28" height="28">
+            <span>NxtUpdate</span>
+          </a>
+          <p>A universal package updater for macOS.</p>
+        </div>
+        <nav class="footer-col" aria-labelledby="foot-docs">
+          <h2 id="foot-docs">Docs</h2>
+          <a href="/docs/installation">Installation</a>
+          <a href="/docs/usage">Commands and options</a>
+          <a href="/docs/package-managers">Package managers</a>
+          <a href="/docs/feature-requests">Request a feature</a>
+        </nav>
+        <nav class="footer-col" aria-labelledby="foot-project">
+          <h2 id="foot-project">Project</h2>
+          <a href="https://github.com/scorpion7slayer/NxtUpdate" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/nxtupdate" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://nxtaigen.com/">nxtaigen.com</a>
+          <a href="https://theo.nxtaigen.com/">theo.nxtaigen.com</a>
+        </nav>
+      </div>
+      <div class="wrap footer-base">
+        <p>MIT licence · scorpion7slayer</p>
+        <p>Product names and logos are trademarks of their owners.</p>
+      </div>
+    </footer>
+    <p class="sr-only" id="copy-status" aria-live="polite"></p>
   </body>
 </html>
